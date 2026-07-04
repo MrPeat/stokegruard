@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="description" content="StrokeGuard - AI เฝ้าระวังโรคหลอดเลือดสมองและ Heat Stroke">
+  <meta name="theme-color" content="#0a0e1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>StrokeGuard — เฝ้าระวัง Stroke &amp; Heat Stroke</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=swap">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="bg-mesh"><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div></div>
+  <div class="loading-screen" id="loadingScreen"><div style="font-size:3.5rem;margin-bottom:14px">🛡️</div><div class="spinner"></div><p style="margin-top:14px;color:var(--text3);font-size:1rem;font-weight:600">กำลังเตรียมระบบ...</p></div>
+  <div class="toast" id="toast"><span id="toastIcon">✅</span><span id="toastMsg"></span></div>
+  <div id="app">
+    <!-- Welcome -->
+    <div class="page" id="page-welcome">
+      <div class="hero">
+        <span class="hero-logo">🛡️</span>
+        <h1 class="hero-title">StrokeGuard</h1>
+        <p class="hero-sub">AI เฝ้าระวังโรคหลอดเลือดสมอง<br>และ Heat Stroke ทุกวัน</p>
+      </div>
+      <button class="btn btn-primary" onclick="app.showPage('page-profile')">เริ่มใช้งาน</button>
+      <p class="text-center mt-12" style="font-size:.85rem;color:var(--text4)">ใช้เวลาเพียง 30 วินาทีต่อวัน</p>
+      <div class="disclaimer">⚠️ ไม่ใช่เครื่องมือวินิจฉัยทางการแพทย์ ใช้เพื่อเฝ้าระวังเบื้องต้นเท่านั้น</div>
+    </div>
+    <!-- Profile -->
+    <div class="page" id="page-profile">
+      <div class="header"><button class="back-btn" onclick="app.showPage('page-welcome')"><span class="material-symbols-rounded">arrow_back</span></button><div><h1>ข้อมูลส่วนตัว</h1><span class="header-sub">สร้างโปรไฟล์สุขภาพ</span></div><div style="width:44px"></div></div>
+      <div class="card">
+        <div class="form-group"><label class="form-label">ชื่อเล่น</label><input class="form-input" id="pName" placeholder="ใส่ชื่อของคุณ"></div>
+        <div class="card-grid"><div class="form-group"><label class="form-label">อายุ (ปี)</label><input class="form-input" id="pAge" type="number" placeholder="25"></div><div class="form-group"><label class="form-label">เพศ</label><select class="form-select" id="pGender"><option value="male">ชาย</option><option value="female">หญิง</option><option value="other">อื่นๆ</option></select></div></div>
+        <div class="card-grid"><div class="form-group"><label class="form-label">น้ำหนัก (กก.)</label><input class="form-input" id="pWeight" type="number" placeholder="65"></div><div class="form-group"><label class="form-label">ส่วนสูง (ซม.)</label><input class="form-input" id="pHeight" type="number" placeholder="170"></div></div>
+      </div>
+      <div class="card"><p class="card-title"><span class="material-symbols-rounded">medical_information</span>โรคประจำตัว</p>
+        <div class="toggle-group" id="conditions"><span class="toggle-chip" data-key="hasHypertension">ความดันโลหิตสูง</span><span class="toggle-chip" data-key="hasDiabetes">เบาหวาน</span><span class="toggle-chip" data-key="hasHeartDisease">โรคหัวใจ</span><span class="toggle-chip" data-key="highCholesterol">ไขมันในเลือดสูง</span><span class="toggle-chip" data-key="smokes">สูบบุหรี่</span><span class="toggle-chip" data-key="obesity">อ้วน/น้ำหนักเกิน</span></div>
+      </div>
+      <button class="btn btn-primary mt-16" onclick="app.saveProfile()">บันทึกและเริ่มใช้งาน</button>
+    </div>
+    <!-- Dashboard -->
+    <div class="page" id="page-dashboard">
+      <div class="header"><div><h1>🛡️ StrokeGuard</h1><span class="header-sub" id="dashDate"></span></div><button class="back-btn" onclick="app.showPage('page-settings')"><span class="material-symbols-rounded">settings</span></button></div>
+      <div class="card" style="text-align:center">
+        <p style="font-size:.95rem;color:var(--text3);font-weight:600">คะแนนสุขภาพวันนี้</p>
+        <div class="gauge-wrap"><svg class="gauge-svg" viewBox="0 0 120 120"><circle class="gauge-bg" cx="60" cy="60" r="52"/><circle class="gauge-fill" id="dashGaugeFill" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg><div class="gauge-center"><div class="gauge-score" id="dashScore">—</div><div class="gauge-label" id="dashRisk">ยังไม่ได้ตรวจ</div></div></div>
+        <button class="btn btn-primary" onclick="app.startCheck()" id="btnStartCheck"><span class="material-symbols-rounded">stethoscope</span>ตรวจสุขภาพวันนี้</button>
+      </div>
+      <div class="dashboard-grid">
+      <div class="card" id="baselineCard">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><p class="card-title" style="margin-bottom:4px"><span class="material-symbols-rounded">trending_up</span>Personal Baseline</p><p style="font-size:.88rem;color:var(--text3)" id="baselineStatus">กำลังเรียนรู้...</p></div><span class="badge badge-info" id="baselineBadge">วันที่ 0/7</span></div>
+        <div class="progress-bar mt-12"><div class="progress-fill" id="baselineProgress" style="width:0%;background:var(--grad)"></div></div>
+      </div>
+      <div class="weather-card" id="weatherWidget">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><p style="font-size:.9rem;color:var(--text3)"><span class="material-symbols-rounded" style="font-size:18px;vertical-align:middle">thermostat</span> สภาพอากาศตอนนี้ <span id="wxSource" style="font-size:.78rem;font-weight:700"></span></p><p class="weather-temp" id="wxTemp">--°</p><p style="font-size:.9rem;color:var(--text3)" id="wxDesc">กำลังโหลด...</p></div><div style="text-align:right"><p style="font-size:.85rem;color:var(--text4)" id="wxCity">—</p><span class="badge" id="wxRisk" style="background:rgba(255,255,255,0.08);color:var(--text3);margin-top:6px">—</span></div></div>
+        <div class="weather-row"><div class="weather-item">💧 ความชื้น <b id="wxHumid">—%</b></div><div class="weather-item">🌬️ ลม <b id="wxWind">— m/s</b></div><div class="weather-item">🔥 Heat Index <b id="wxHI">—°</b></div></div>
+      </div>
+      </div>
+    </div>
+    <!-- Daily Check -->
+    <div class="page" id="page-check">
+      <div class="header"><button class="back-btn" onclick="app.cancelCheck()"><span class="material-symbols-rounded">arrow_back</span></button><div><h1>ตรวจสุขภาพประจำวัน</h1><span class="header-sub">ใช้เวลาเพียง 30 วินาที</span></div><div style="width:44px"></div></div>
+      <div class="steps"><span class="step-dot active" id="s1"></span><span class="step-line"></span><span class="step-dot" id="s2"></span><span class="step-line"></span><span class="step-dot" id="s3"></span><span class="step-line"></span><span class="step-dot" id="s4"></span></div>
+      <div id="checkStep1">
+        <div class="card"><p class="card-title"><span class="material-symbols-rounded">assignment</span>ข้อมูลสุขภาพวันนี้</p>
+          <div class="form-group"><label class="form-label">นอนหลับกี่ชั่วโมงเมื่อคืน?</label><input type="range" id="cSleep" min="0" max="12" step="0.5" value="7"><div class="range-labels"><span>0 ชม.</span><span class="range-val" id="cSleepVal">7 ชม.</span><span>12 ชม.</span></div></div>
+          <div class="form-group"><label class="form-label">ระดับความเครียด</label><input type="range" id="cStress" min="1" max="5" step="1" value="2"><div class="range-labels"><span>😌 น้อย</span><span class="range-val" id="cStressVal">2</span><span>😰 มาก</span></div></div>
+          <div class="form-group"><label class="form-label">ดื่มน้ำวันนี้กี่แก้ว?</label><input type="range" id="cWater" min="0" max="15" step="1" value="6"><div class="range-labels"><span>0</span><span class="range-val" id="cWaterVal">6 แก้ว</span><span>15</span></div></div>
+          <div class="form-group"><label class="form-label">ออกกำลังกายวันนี้หรือยัง?</label><div class="toggle-group"><span class="toggle-chip" id="cExYes" onclick="app.setExercise(true)">✅ ออกแล้ว</span><span class="toggle-chip active" id="cExNo" onclick="app.setExercise(false)">❌ ยังไม่ได้</span></div></div>
+        </div>
+        <div class="card"><p class="card-title"><span class="material-symbols-rounded">bloodtype</span>ความดันโลหิต <span style="font-size:.82rem;color:var(--text4);font-weight:500">(ไม่บังคับ)</span></p>
+          <div class="card-grid"><div class="form-group"><label class="form-label">ค่าบน (Systolic)</label><input class="form-input" id="cBPSys" type="number" placeholder="120"></div><div class="form-group"><label class="form-label">ค่าล่าง (Diastolic)</label><input class="form-input" id="cBPDia" type="number" placeholder="80"></div></div>
+        </div>
+        <div class="card"><p class="card-title"><span class="material-symbols-rounded">report_problem</span>อาการเตือนวันนี้ <span style="font-size:.82rem;color:var(--text4);font-weight:500">(เลือกถ้ามี)</span></p>
+          <div class="toggle-group" id="symptoms"><span class="toggle-chip" data-symptom="headache">🤕 ปวดศีรษะรุนแรง</span><span class="toggle-chip" data-symptom="dizzy">😵 เวียนศีรษะ</span><span class="toggle-chip" data-symptom="vision">👁️ ตามัว/เห็นภาพซ้อน</span><span class="toggle-chip" data-symptom="numbness">🖐️ ชาตามแขน/ขา</span><span class="toggle-chip" data-symptom="confusion">😶‍🌫️ สับสน/มึนงง</span></div>
+        </div>
+        <button class="btn btn-primary" onclick="app.checkStep(2)">ถัดไป — สแกนใบหน้า →</button>
+      </div>
+      <div id="checkStep2" style="display:none">
+        <div class="card"><p class="card-title"><span class="material-symbols-rounded">face</span>สแกนใบหน้า</p><p style="font-size:.95rem;color:var(--text2)">ยิ้มให้กล้องค้างไว้ 3 วินาที</p>
+          <div class="camera-box"><video id="faceVideo" autoplay playsinline></video><canvas id="faceCanvas" width="640" height="480"></canvas><div class="camera-guide"></div><div class="camera-msg" id="faceHint">เตรียมตัว...</div></div>
+          <div style="text-align:center;margin:14px 0"><p style="font-size:.95rem;color:var(--text3);font-weight:600">ค่าความสมมาตร</p><p class="card-value" id="faceScoreLive">—</p></div>
+        </div>
+        <button class="btn btn-primary" id="btnFaceNext" onclick="app.checkStep(3)" disabled>กำลังวิเคราะห์...</button>
+      </div>
+      <div id="checkStep3" style="display:none">
+        <div class="card"><p class="card-title"><span class="material-symbols-rounded">fitness_center</span>ทดสอบแขน (Arm Test)</p><p style="font-size:.95rem;color:var(--text2)">FAST Protocol ตัว <b>A</b> — ยกแขนทั้ง 2 ข้างขึ้นระดับไหล่ ค้างไว้ 10 วินาที</p>
+          <div class="camera-box" style="aspect-ratio:4/3;margin:14px 0">
+            <video id="armVideo" autoplay playsinline></video>
+            <canvas id="armCanvas" width="640" height="480"></canvas>
+            <div class="camera-msg" id="armCameraMsg">เตรียมตัว...</div>
+            <!-- Timer overlay on camera -->
+            <div class="arm-timer-overlay" id="armTimerOverlay" style="display:none">
+              <div class="arm-timer-circle"><svg viewBox="0 0 120 120" width="90" height="90"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="8"/><circle id="armTimerFill" cx="60" cy="60" r="52" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" style="stroke:var(--primary);transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1s linear"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column"><span id="armTimerNum" style="font-size:1.8rem;font-weight:900;color:#fff">10</span></div></div>
+            </div>
+          </div>
+          <!-- Arm status indicators -->
+          <div class="arm-status-row" id="armStatusRow">
+            <div class="arm-status-item">
+              <span class="arm-status-dot" id="armLeftDot"></span>
+              <span>แขนซ้าย</span>
+              <span class="arm-status-label" id="armLeftLabel">—</span>
+            </div>
+            <div class="arm-status-item">
+              <span class="arm-status-dot" id="armRightDot"></span>
+              <span>แขนขวา</span>
+              <span class="arm-status-label" id="armRightLabel">—</span>
+            </div>
+          </div>
+          <div style="text-align:center;margin:10px 0">
+            <p style="font-size:.95rem;color:var(--text3);font-weight:600">ความเสถียรของแขน</p>
+            <p class="card-value" id="armScoreLive">—</p>
+          </div>
+          <p id="armHint" style="text-align:center;font-size:.95rem;color:var(--text3);font-weight:600">กดปุ่มด้านล่างเพื่อเปิดกล้อง</p>
+          <div id="armResultArea" style="display:none"><p style="font-size:.95rem;color:var(--text2);font-weight:600;margin-bottom:12px;text-align:center">ระบบตรวจพบ: <span id="armAutoResult" style="color:var(--primary);font-weight:800">—</span></p>
+            <p style="font-size:.85rem;color:var(--text4);text-align:center;margin-bottom:12px">หรือเลือกผลเองด้านล่าง</p>
+            <div class="toggle-group" style="justify-content:center"><span class="toggle-chip" onclick="app.setArmResult('normal')">✅ ไม่มีแขนตก</span><span class="toggle-chip" onclick="app.setArmResult('left')">⬅️ แขนซ้ายตก</span><span class="toggle-chip" onclick="app.setArmResult('right')">➡️ แขนขวาตก</span><span class="toggle-chip" onclick="app.setArmResult('both')">⚠️ ทั้งสองข้าง</span></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btnArmStart" onclick="app.startArmTest()"><span class="material-symbols-rounded">videocam</span>เปิดกล้องและเริ่มทดสอบ</button>
+        <button class="btn btn-primary mt-16" id="btnArmNext" onclick="app.checkStep(4)" style="display:none">ถัดไป — ทดสอบเสียง →</button>
+      </div>
+      <div id="checkStep4" style="display:none">
+        <div class="card"><p class="card-title"><span class="material-symbols-rounded">mic</span>ทดสอบเสียงพูด</p><p style="font-size:.95rem;color:var(--text2);margin-bottom:10px">อ่านประโยคด้านล่างให้ชัดเจน</p>
+          <div class="speech-box"><p class="speech-target" id="speechTarget"></p></div>
+          <div class="speech-box" style="min-height:60px"><p><span class="rec-dot" id="recDot" style="display:none"></span><span class="speech-result" id="speechLive">กดปุ่มด้านล่างแล้วเริ่มพูด</span></p></div>
+          <div style="text-align:center;margin:14px 0"><p style="font-size:.95rem;color:var(--text3);font-weight:600">ความชัดเจน</p><p class="card-value" id="speechScoreLive">—</p></div>
+        </div>
+        <button class="btn btn-primary" id="btnSpeechStart" onclick="app.startSpeech()"><span class="material-symbols-rounded">mic</span>เริ่มพูด</button>
+        <button class="btn btn-primary mt-16" id="btnSpeechNext" onclick="app.finishCheck()" style="display:none">ดูผลลัพธ์ →</button>
+      </div>
+    </div>
+    <!-- Results -->
+    <div class="page" id="page-results">
+      <div class="header"><div style="width:44px"></div><div style="text-align:center"><h1>ผลการตรวจ</h1><span class="header-sub" id="resDate"></span></div><div style="width:44px"></div></div>
+      <div class="card" style="text-align:center">
+        <div class="gauge-wrap"><svg class="gauge-svg" viewBox="0 0 120 120"><circle class="gauge-bg" cx="60" cy="60" r="52"/><circle class="gauge-fill" id="resGaugeFill" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg><div class="gauge-center"><div class="gauge-score" id="resScore">0</div><div class="gauge-label" id="resLabel">กำลังคำนวณ</div></div></div>
+        <div class="badge" id="resBadge" style="margin:0 auto">—</div>
+      </div>
+      <div class="card"><p class="card-title"><span class="material-symbols-rounded">analytics</span>รายละเอียด</p>
+        <div class="breakdown-row"><div class="breakdown-icon" style="background:rgba(108,99,255,0.1)"><span class="material-symbols-rounded" style="color:#6C63FF">sentiment_satisfied</span></div><div class="breakdown-info"><p class="breakdown-name">ใบหน้า — Face (30%)</p><div class="progress-bar"><div class="progress-fill" id="resFace" style="width:0%;background:var(--grad)"></div></div></div><div class="breakdown-num" id="resFaceS">—</div></div>
+        <div class="breakdown-row"><div class="breakdown-icon" style="background:rgba(0,229,160,0.1)"><span class="material-symbols-rounded" style="color:#00E5A0">fitness_center</span></div><div class="breakdown-info"><p class="breakdown-name">แขน — Arm (15%)</p><div class="progress-bar"><div class="progress-fill" id="resArm" style="width:0%;background:var(--grad-safe)"></div></div></div><div class="breakdown-num" id="resArmS">—</div></div>
+        <div class="breakdown-row"><div class="breakdown-icon" style="background:rgba(0,212,255,0.1)"><span class="material-symbols-rounded" style="color:#00D4FF">record_voice_over</span></div><div class="breakdown-info"><p class="breakdown-name">เสียงพูด — Speech (25%)</p><div class="progress-bar"><div class="progress-fill" id="resSpeech" style="width:0%;background:var(--grad2)"></div></div></div><div class="breakdown-num" id="resSpeechS">—</div></div>
+        <div class="breakdown-row"><div class="breakdown-icon" style="background:rgba(108,99,255,0.1)"><span class="material-symbols-rounded" style="color:#FF6B9D">medication</span></div><div class="breakdown-info"><p class="breakdown-name">ข้อมูลสุขภาพ (20%)</p><div class="progress-bar"><div class="progress-fill" id="resHealth" style="width:0%;background:var(--accent)"></div></div></div><div class="breakdown-num" id="resHealthS">—</div></div>
+        <div class="breakdown-row"><div class="breakdown-icon" style="background:rgba(255,181,71,0.1)"><span class="material-symbols-rounded" style="color:#FFB547">local_fire_department</span></div><div class="breakdown-info"><p class="breakdown-name">Heat Stroke (10%)</p><div class="progress-bar"><div class="progress-fill" id="resHeat" style="width:0%;background:var(--grad-warn)"></div></div></div><div class="breakdown-num" id="resHeatS">—</div></div>
+      </div>
+      <div class="results-grid">
+      <div class="card"><p class="card-title"><span class="material-symbols-rounded">lightbulb</span>คำแนะนำ</p><p id="resAdviceText" style="color:var(--text2);line-height:1.8;font-size:.95rem"></p></div>
+      <div class="card text-center"><p style="font-size:.9rem;color:var(--text3)" id="resBaselineText"></p></div>
+      </div>
+      <button class="btn btn-primary" onclick="app.showPage('page-dashboard')">กลับหน้าหลัก</button>
+    </div>
+    <!-- History -->
+    <div class="page" id="page-history">
+      <div class="header"><div><h1><span class="material-symbols-rounded" style="vertical-align:middle;font-size:28px">monitoring</span> ประวัติการตรวจ</h1><span class="header-sub">ดูแนวโน้มสุขภาพ</span></div></div>
+      <div class="tabs"><button class="tab active" onclick="app.loadHistory(7,this)">7 วัน</button><button class="tab" onclick="app.loadHistory(14,this)">14 วัน</button><button class="tab" onclick="app.loadHistory(30,this)">30 วัน</button></div>
+      <div class="card"><div class="chart-box"><canvas id="historyChart"></canvas></div></div>
+      <div id="historyList"></div>
+      <div class="card text-center" id="noHistory" style="display:none"><p style="font-size:2.5rem;margin-bottom:10px">📋</p><p style="color:var(--text2);font-size:1rem;font-weight:600">ยังไม่มีประวัติการตรวจ</p><button class="btn btn-primary btn-sm mt-16" onclick="app.startCheck()">ตรวจสุขภาพครั้งแรก</button></div>
+    </div>
+    <!-- Heat -->
+    <div class="page" id="page-heat">
+      <div class="header"><div><h1><span class="material-symbols-rounded" style="vertical-align:middle;font-size:28px">thermostat</span> Heat Stroke Alert</h1><span class="header-sub">เฝ้าระวังคลื่นความร้อน</span></div></div>
+      <div class="weather-card"><p style="font-size:.9rem;color:var(--text3)" id="heatCity">—</p><p class="weather-temp" id="heatTemp">--°C</p><p style="font-size:.95rem;color:var(--text3)" id="heatDesc">—</p><div class="weather-row"><div class="weather-item">💧 <b id="heatHumid">—%</b></div><div class="weather-item">🌬️ <b id="heatWind">—</b></div><div class="weather-item">🤒 รู้สึก <b id="heatFeels">—°</b></div></div></div>
+      <div class="card"><p class="card-title"><span class="material-symbols-rounded">local_fire_department</span>Heat Index</p><p class="card-value" id="heatHI" style="margin:8px 0">—°C</p><div class="heat-bar"><div class="heat-seg"></div><div class="heat-seg"></div><div class="heat-seg"></div><div class="heat-seg"></div></div><div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--text3);font-weight:600"><span>ปกติ</span><span>ระวัง</span><span>อันตราย</span><span>วิกฤต</span></div></div>
+      <div class="card text-center"><p class="card-title" style="justify-content:center"><span class="material-symbols-rounded">target</span>ความเสี่ยงส่วนตัว</p><p class="card-value" id="heatPersonalRisk" style="margin:8px 0">—</p><p class="card-label">คำนวณจากข้อมูลสุขภาพของคุณ</p><div class="badge" id="heatRiskBadge" style="margin:12px auto 0">—</div></div>
+      <div class="card"><p class="card-title"><span class="material-symbols-rounded">lightbulb</span>คำแนะนำ</p><p id="heatAdvice" style="color:var(--text2);line-height:1.8;font-size:.95rem"></p></div>
+    </div>
+    <!-- Settings -->
+    <div class="page" id="page-settings">
+      <div class="header"><button class="back-btn" onclick="app.showPage('page-dashboard')"><span class="material-symbols-rounded">arrow_back</span></button><div><h1><span class="material-symbols-rounded" style="vertical-align:middle;font-size:28px">settings</span> ตั้งค่า</h1></div><div style="width:44px"></div></div>
+      <div class="card"><p class="card-title"><span class="material-symbols-rounded">person</span>โปรไฟล์</p><p style="color:var(--text2);font-size:.95rem" id="settingsProfile">—</p><button class="btn btn-secondary btn-sm mt-16" onclick="app.showPage('page-profile')">แก้ไขโปรไฟล์</button></div>
+
+      <div class="card"><p class="card-title"><span class="material-symbols-rounded">bar_chart</span>ข้อมูล</p><p style="color:var(--text2);font-size:.95rem" id="settingsStats">—</p></div>
+      <button class="btn btn-danger mt-24" onclick="app.showResetModal()"><span class="material-symbols-rounded">delete</span>ลบข้อมูลทั้งหมด</button>
+      <div class="mt-24 text-center"><p style="font-size:.82rem;color:var(--text4)">StrokeGuard v2.0 — ข้อมูลเก็บในอุปกรณ์ของคุณเท่านั้น</p><div class="disclaimer">⚠️ ไม่ใช่เครื่องมือวินิจฉัยทางการแพทย์</div></div>
+    </div>
+    <nav class="bottom-nav hidden" id="bottomNav">
+      <button class="nav-item active" onclick="app.navTo('page-dashboard',this)"><span class="material-symbols-rounded">home</span>หน้าหลัก</button>
+      <button class="nav-item" onclick="app.navTo('page-check',this);app.startCheck()"><span class="material-symbols-rounded">stethoscope</span>ตรวจสุขภาพ</button>
+      <button class="nav-item" onclick="app.navTo('page-heat',this)"><span class="material-symbols-rounded">thermostat</span>Heat Alert</button>
+      <button class="nav-item" onclick="app.navTo('page-history',this)"><span class="material-symbols-rounded">monitoring</span>ประวัติ</button>
+    </nav>
+    <!-- Reset Confirmation Modal -->
+    <div class="modal-overlay" id="resetModal">
+      <div class="modal-card">
+        <div style="text-align:center;margin-bottom:18px">
+          <span style="font-size:3rem;display:block;margin-bottom:8px">⚠️</span>
+          <h2 style="font-size:1.3rem;font-weight:800;color:var(--danger);margin-bottom:6px">ลบข้อมูลทั้งหมด?</h2>
+          <p style="font-size:.92rem;color:var(--text3);line-height:1.7">โปรไฟล์ ประวัติการตรวจ และ Baseline<br>จะถูกลบทั้งหมดและ<b style="color:var(--danger)">ไม่สามารถกู้คืนได้</b></p>
+        </div>
+        <p style="font-size:.88rem;color:var(--text4);margin-bottom:8px;text-align:center">พิมพ์ <b style="color:var(--danger)">ลบข้อมูล</b> เพื่อยืนยัน</p>
+        <input class="form-input" id="resetConfirmInput" placeholder='พิมพ์ "ลบข้อมูล" ที่นี่' autocomplete="off" style="text-align:center;margin-bottom:18px">
+        <button class="btn btn-danger" id="btnConfirmReset" onclick="app.confirmReset()" disabled><span class="material-symbols-rounded">delete_forever</span>ยืนยันลบข้อมูล</button>
+        <button class="btn btn-secondary mt-12" onclick="app.hideResetModal()">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4/face_mesh.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="db.js"></script>
+  <script src="scoring-engine.js"></script>
+  <script src="heat-alert.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/pose.js" crossorigin="anonymous"></script>
+  <script src="face-analysis.js"></script>
+  <script src="arm-analysis.js"></script>
+  <script src="speech-analysis.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
