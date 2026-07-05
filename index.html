@@ -9,17 +9,17 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>StrokeGuard — เฝ้าระวัง Stroke &amp; Heat Stroke</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=swap">
-  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="index.css?v=med1">
 </head>
 <body>
-  <div class="bg-mesh"><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div></div>
+  <!-- Removed .bg-mesh for medical design -->
   <div class="loading-screen" id="loadingScreen"><div style="font-size:3.5rem;margin-bottom:14px">🛡️</div><div class="spinner"></div><p style="margin-top:14px;color:var(--text3);font-size:1rem;font-weight:600">กำลังเตรียมระบบ...</p></div>
   <div class="toast" id="toast"><span id="toastIcon">✅</span><span id="toastMsg"></span></div>
   <div id="app">
     <!-- Welcome -->
     <div class="page" id="page-welcome">
       <div class="hero">
-        <span class="hero-logo">🛡️</span>
+        <img src="logo.png" alt="StrokeGuard Logo" class="hero-logo-img">
         <h1 class="hero-title">StrokeGuard</h1>
         <p class="hero-sub">AI เฝ้าระวังโรคหลอดเลือดสมอง<br>และ Heat Stroke ทุกวัน</p>
       </div>
@@ -42,7 +42,7 @@
     </div>
     <!-- Dashboard -->
     <div class="page" id="page-dashboard">
-      <div class="header"><div><h1>🛡️ StrokeGuard</h1><span class="header-sub" id="dashDate"></span></div><button class="back-btn" onclick="app.showPage('page-settings')"><span class="material-symbols-rounded">settings</span></button></div>
+      <div class="header"><div><h1><img src="logo.png" alt="Logo" style="height:28px; vertical-align:middle; margin-right:8px; margin-top:-4px;">StrokeGuard</h1><span class="header-sub" id="dashDate"></span></div><button class="back-btn" onclick="app.showPage('page-settings')"><span class="material-symbols-rounded">settings</span></button></div>
       <div class="card" style="text-align:center">
         <p style="font-size:.95rem;color:var(--text3);font-weight:600">คะแนนสุขภาพวันนี้</p>
         <div class="gauge-wrap"><svg class="gauge-svg" viewBox="0 0 120 120"><circle class="gauge-bg" cx="60" cy="60" r="52"/><circle class="gauge-fill" id="dashGaugeFill" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg><div class="gauge-center"><div class="gauge-score" id="dashScore">—</div><div class="gauge-label" id="dashRisk">ยังไม่ได้ตรวจ</div></div></div>
